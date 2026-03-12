@@ -1,0 +1,2 @@
+# FileWatcher — no external dependencies required
+# Requires Python 3.8+ standard library only

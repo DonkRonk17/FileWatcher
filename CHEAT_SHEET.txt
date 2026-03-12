@@ -1,0 +1,162 @@
+╔══════════════════════════════════════════════════════════════╗
+║              FILEWATCHER v1.0.0 — CHEAT SHEET               ║
+║     Real-time File System Event Monitor | Zero Dependencies   ║
+╚══════════════════════════════════════════════════════════════╝
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+QUICK START
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+# Watch a directory (all changes)
+python filewatcher.py watch src/
+
+# Auto-run tests when .py files change
+python filewatcher.py watch src/ --pattern "*.py" --command "pytest {path}"
+
+# Single scan (detect changes since last run)
+python filewatcher.py once .
+
+# Demo mode
+python filewatcher.py demo
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+COMMANDS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+filewatcher watch <path>    # Continuous watching
+filewatcher once <path>     # Single scan then exit
+filewatcher list            # List watch sessions
+filewatcher history [path]  # Show event history
+filewatcher clear [path]    # Clear event history
+filewatcher demo            # Quick demonstration
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+WATCH OPTIONS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+--interval MS         Poll interval (default: 500ms)
+--debounce MS         Suppress duplicates within N ms (default: 200)
+--pattern GLOB        File pattern (default: *) [repeatable]
+--ignore GLOB         Ignore pattern [repeatable]
+--no-recursive        Top-level only
+--depth N             Max recursion depth (default: 10)
+--event TYPE          created/modified/deleted/all [repeatable]
+--command CMD         Shell command to run on event
+--log-file PATH       Write events to log file (JSON)
+--format text|json|csv   Output format (default: text)
+--synapse             Send Synapse notification
+--max-events N        Stop after N events
+--once                Single scan then exit
+--quiet               Suppress console output
+--no-banner           Suppress startup banner
+--db PATH             SQLite database path
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+COMMAND TEMPLATE VARIABLES
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+{path}        Absolute file path
+{relpath}     Relative path from watch root
+{filename}    File name only
+{dirname}     Parent directory
+{event}       Event type (created/modified/deleted)
+{ext}         File extension (.py, .json, etc.)
+{size}        File size in bytes
+{hash}        SHA-256 hash
+{timestamp}   ISO timestamp
+{event_id}    Unique event ID (8 hex chars)
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+COMMON RECIPES
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+# Auto-test (pytest)
+--command "python -m pytest --tb=short -q"
+
+# Auto-test specific file
+--command "python -m pytest {path} -v"
+
+# Show git diff on change
+--command "git diff HEAD {path}"
+
+# Reload nginx on config change
+--command "nginx -t && systemctl reload nginx"
+
+# Copy to backup
+--command "cp {path} /backup/{filename}"
+
+# Log with timestamp
+--command "echo '{timestamp} {event} {relpath}' >> changes.log"
+
+# Notify (macOS)
+--command "osascript -e 'display notification \"{filename} {event}\"'"
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+FILTERING EXAMPLES
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+# Python only
+--pattern "*.py"
+
+# Python + JSON
+--pattern "*.py" --pattern "*.json"
+
+# Ignore tests
+--ignore "test_*.py" --ignore "*_test.py"
+
+# Created events only
+--event created
+
+# Modified + deleted only
+--event modified --event deleted
+
+# Top level only, no recursion
+--no-recursive
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+EVENT HISTORY
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+filewatcher history               # Show all recent events
+filewatcher history main.py       # Filter by path
+filewatcher history --limit 200   # Show more events
+filewatcher history --format json # JSON output
+filewatcher list                  # List sessions
+filewatcher clear                 # Clear all history
+filewatcher clear main.py         # Clear specific path
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+OUTPUT FORMATS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Text (default):
+  [11:23:47] MODIFIED  main.py  (5.3 KB)
+
+JSON (one per line):
+  {"event_type":"modified","path":"...","size":5421,...}
+
+CSV:
+  2026-03-12T11:23:47,modified,/abs/path,main.py,...
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+INTEGRATION
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+With ChangeTracker:  --command "python changetracker.py snapshot {dirname}"
+With DiffPilot:      --command "python diffpilot.py diff {path} HEAD"
+With SynapseLink:    --synapse flag
+With LogHunter:      --log-file /tmp/fw.log then loghunter.py search fw.log
+With BugHuntEngine:  --command "python bughuntengine.py hunt --target {path}"
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+EXIT CODES
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+0  Success
+1  Error (invalid path, permission denied)
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Built by ATLAS | Team Brain | Logan Smith / Metaphy LLC
+Tool #100 — March 12, 2026 | Zero Dependencies | Python 3.8+
+Quality is not an act, it is a habit! ⚛️⚔️
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
